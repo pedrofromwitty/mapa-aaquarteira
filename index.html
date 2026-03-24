@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Interativo | Alimentação Artificial de Quarteira</title>
+  <meta name="description" content="Mapa interativo das zonas da intervenção de alimentação artificial das praias de Quarteira." />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+
+    .zone-label {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      color: #222;
+      font: 12px/14px Arial, sans-serif;
+      font-weight: bold;
+      padding: 3px 6px;
+      white-space: nowrap;
+    }
+
+    .info.legend {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 6px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+      color: #222;
+      font: 13px/18px Arial, sans-serif;
+      padding: 10px 12px;
+    }
+
+    .legend-title {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: #f39c12;
+      border: 1px solid rgba(0,0,0,0.15);
+      flex: 0 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const map = L.map('map', {
+      zoomControl: true,
+      scrollWheelZoom: true
+    }).setView([37.05563, -8.08025], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const zoneStyle = {
+      color: '#d97706',
+      fillColor: '#f59e0b',
+      fillOpacity: 0.45,
+      weight: 2
+    };
+
+    const zones = [
+      {
+        name: 'Praia da Quarteira - ZONA 1',
+        shortLabel: 'ZONA 1',
+        coords: [
+          [37.068728735608545, -8.107837404373896],
+          [37.06753423129361, -8.108451183154187],
+          [37.06093947188725, -8.092409552173223],
+          [37.06246674578004, -8.091288861716066]
+        ]
+      },
+      {
+        name: 'Praia do Forte Novo - ZONA 2',
+        shortLabel: 'ZONA 2',
+        coords: [
+          [37.06240312698873, -8.090477869385666],
+          [37.06076160859516, -8.092064262543033],
+          [37.05531984576356, -8.080487780048827],
+          [37.05638822744844, -8.078428175633519]
+        ]
+      },
+      {
+        name: 'Praia do Trafal - ZONA 3',
+        shortLabel: 'ZONA 3',
+        coords: [
+          [37.0562727181824, -8.078240603473205],
+          [37.05514680794349, -8.080328627032259],
+          [37.049967405676014, -8.070424623392029],
+          [37.05086819668047, -8.06884449745462]
+        ]
+      },
+      {
+        name: 'Praia de Vale do Lobo - ZONA 4',
+        shortLabel: 'ZONA 4',
+        coords: [
+          [37.04980070810974, -8.07012939896876],
+          [37.04291158548152, -8.058922909464457],
+          [37.0440154096234, -8.057492293782843],
+          [37.05063801741383, -8.068508034529998]
+        ]
+      },
+      {
+        name: 'Praia do Garrão - ZONA 5',
+        shortLabel: 'ZONA 5',
+        coords: [
+          [37.042797395861385, -8.058636786327753],
+          [37.037810948270646, -8.050529964133034],
+          [37.0389529117454, -8.0489085996943],
+          [37.04386315897142, -8.057301545025695]
+        ]
+      }
+    ];
+
+    const featureGroup = L.featureGroup().addTo(map);
+
+    zones.forEach(zone => {
+      const polygon = L.polygon(zone.coords, zoneStyle)
+        .addTo(featureGroup)
+        .bindPopup('<strong>' + zone.name + '</strong>');
+
+      polygon.bindTooltip(zone.shortLabel, {
+        permanent: true,
+        direction: 'center',
+        className: 'zone-label'
+      });
+    });
+
+    map.fitBounds(featureGroup.getBounds(), {
+      padding: [20, 20]
+    });
+
+    const legend = L.control({ position: 'bottomright' });
+
+    legend.onAdd = function () {
+      const div = L.DomUtil.create('div', 'info legend');
+      div.innerHTML = `
+        <span class="legend-title">Zonas da intervenção</span>
+        <div class="legend-item"><span class="legend-swatch"></span><span>Fases geográficas da alimentação artificial</span></div>
+        <div>Selecione uma zona para ver o nome da praia correspondente.</div>
+      `;
+      return div;
+    };
+
+    legend.addTo(map);
+  </script>
+</body>
+</html>
