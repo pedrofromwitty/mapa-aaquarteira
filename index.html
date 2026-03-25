@@ -40,6 +40,7 @@
       color: #222;
       font: 13px/18px Arial, sans-serif;
       padding: 10px 12px;
+      max-width: 280px;
     }
 
     .legend-title {
@@ -59,9 +60,26 @@
       width: 12px;
       height: 12px;
       border-radius: 2px;
-      background: #f39c12;
+      background: #f59e0b;
       border: 1px solid rgba(0,0,0,0.15);
       flex: 0 0 12px;
+    }
+
+    .popup-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 0 0 8px 0;
+      line-height: 1.25;
+    }
+
+    .popup-metric {
+      margin: 4px 0;
+      line-height: 1.35;
+    }
+
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      min-width: 240px;
     }
   </style>
 </head>
@@ -91,51 +109,71 @@
       {
         name: 'Praia da Quarteira - ZONA 1',
         shortLabel: 'ZONA 1',
+        frenteMar: '1600 m',
+        densidade: '190 m³/m.l.',
+        volume: '304.000 m³',
+        aumento: '30 m',
         coords: [
-          [37.068728735608545, -8.107837404373896],
-          [37.06753423129361, -8.108451183154187],
-          [37.06093947188725, -8.092409552173223],
-          [37.06246674578004, -8.091288861716066]
+          [37.068855821130995, -8.108096567820695],
+          [37.067178455716686, -8.10908680745976],
+          [37.060960572916414, -8.09201798511981],
+          [37.06244096026815, -8.090533586480575]
         ]
       },
       {
         name: 'Praia do Forte Novo - ZONA 2',
         shortLabel: 'ZONA 2',
+        frenteMar: '1200 m',
+        densidade: '250 m³/m.l.',
+        volume: '300.000 m³',
+        aumento: '45 m',
         coords: [
-          [37.06240312698873, -8.090477869385666],
-          [37.06076160859516, -8.092064262543033],
-          [37.05531984576356, -8.080487780048827],
-          [37.05638822744844, -8.078428175633519]
+          [37.062427111017726, -8.090480184589723],
+          [37.06088736975887, -8.091971185616188],
+          [37.055608634808664, -8.080064377907405],
+          [37.05664368838747, -8.078841505851045]
         ]
       },
       {
         name: 'Praia do Trafal - ZONA 3',
         shortLabel: 'ZONA 3',
+        frenteMar: '1200 m',
+        densidade: '235 m³/m.l.',
+        volume: '282.000 m³',
+        aumento: '40 m',
         coords: [
-          [37.0562727181824, -8.078240603473205],
-          [37.05514680794349, -8.080328627032259],
-          [37.049967405676014, -8.070424623392029],
-          [37.05086819668047, -8.06884449745462]
+          [37.05661333886698, -8.078816737187651],
+          [37.055594911668734, -8.080030498839932],
+          [37.04977813418432, -8.069913007792053],
+          [37.05091268703684, -8.068694531303095]
         ]
       },
       {
         name: 'Praia de Vale do Lobo - ZONA 4',
         shortLabel: 'ZONA 4',
+        frenteMar: '1200 m',
+        densidade: '220 m³/m.l.',
+        volume: '264.000 m³',
+        aumento: '35 m',
         coords: [
-          [37.04980070810974, -8.07012939896876],
-          [37.04291158548152, -8.058922909464457],
-          [37.0440154096234, -8.057492293782843],
-          [37.05063801741383, -8.068508034529998]
+          [37.05085921319474, -8.068613474858608],
+          [37.049599073803606, -8.069741307776752],
+          [37.04235261025691, -8.057729695180313],
+          [37.04392802437104, -8.056545512279655]
         ]
       },
       {
         name: 'Praia do Garrão - ZONA 5',
         shortLabel: 'ZONA 5',
+        frenteMar: '1200 m',
+        densidade: '210 m³/m.l.',
+        volume: '252.000 m³',
+        aumento: '30 m',
         coords: [
-          [37.042797395861385, -8.058636786327753],
-          [37.037810948270646, -8.050529964133034],
-          [37.0389529117454, -8.0489085996943],
-          [37.04386315897142, -8.057301545025695]
+          [37.04227965275818, -8.057381140661391],
+          [37.03412276662006, -8.044051235036193],
+          [37.036133506802415, -8.042667966213116],
+          [37.04378890256157, -8.056370030953929]
         ]
       }
     ];
@@ -143,9 +181,17 @@
     const featureGroup = L.featureGroup().addTo(map);
 
     zones.forEach(zone => {
+      const popupHtml = `
+        <div class="popup-title">${zone.name}</div>
+        <div class="popup-metric"><strong>Frente de mar:</strong> ${zone.frenteMar}</div>
+        <div class="popup-metric"><strong>Densidade de enchimento:</strong> ${zone.densidade}</div>
+        <div class="popup-metric"><strong>Volume de enchimento:</strong> ${zone.volume}</div>
+        <div class="popup-metric"><strong>Aumento da largura da praia:</strong> ${zone.aumento}</div>
+      `;
+
       const polygon = L.polygon(zone.coords, zoneStyle)
         .addTo(featureGroup)
-        .bindPopup('<strong>' + zone.name + '</strong>');
+        .bindPopup(popupHtml);
 
       polygon.bindTooltip(zone.shortLabel, {
         permanent: true,
@@ -164,8 +210,8 @@
       const div = L.DomUtil.create('div', 'info legend');
       div.innerHTML = `
         <span class="legend-title">Zonas da intervenção</span>
-        <div class="legend-item"><span class="legend-swatch"></span><span>Fases geográficas da alimentação artificial</span></div>
-        <div>Selecione uma zona para ver o nome da praia correspondente.</div>
+        <div class="legend-item"><span class="legend-swatch"></span><span>Correspondência entre fase e praia</span></div>
+        <div>Selecione uma zona para ver o nome da praia e os principais parâmetros associados.</div>
       `;
       return div;
     };
