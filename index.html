@@ -4,23 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mapa Interativo | Alimentação Artificial de Quarteira</title>
-  <meta name="description" content="Mapa interativo das zonas da intervenção de alimentação artificial das praias de Quarteira." />
+  <meta name="description" content="Mapa interativo das zonas da intervenção de alimentação artificial das praias de Quarteira-Garrão e local de dragagem." />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <style>
-    html, body {
-      height: 100%;
-      margin: 0;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-    }
-
-    #map {
-      height: 100vh;
-      width: 100%;
-    }
-
+    html, body { height: 100%; margin: 0; }
+    body { font-family: Arial, sans-serif; }
+    #map { height: 100vh; width: 100%; }
     .zone-label {
       background: rgba(255, 255, 255, 0.95);
       border: 1px solid rgba(0, 0, 0, 0.15);
@@ -32,7 +21,6 @@
       padding: 3px 6px;
       white-space: nowrap;
     }
-
     .info.legend {
       background: rgba(255, 255, 255, 0.96);
       border-radius: 6px;
@@ -40,47 +28,22 @@
       color: #222;
       font: 13px/18px Arial, sans-serif;
       padding: 10px 12px;
-      max-width: 280px;
+      max-width: 320px;
     }
-
-    .legend-title {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 4px 0;
-    }
-
+    .legend-title { display: block; font-weight: bold; margin-bottom: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
     .legend-swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 2px;
-      background: #f59e0b;
-      border: 1px solid rgba(0,0,0,0.15);
-      flex: 0 0 12px;
+      width: 12px; height: 12px; border-radius: 2px;
+      background: #f59e0b; border: 1px solid rgba(0,0,0,0.15); flex: 0 0 12px;
     }
-
-    .popup-title {
-      font-size: 16px;
-      font-weight: bold;
-      margin: 0 0 8px 0;
-      line-height: 1.25;
+    .legend-swatch.drag {
+      background: rgba(17,24,39,0.08);
+      border: 2px dashed #111827;
+      box-sizing: border-box;
     }
-
-    .popup-metric {
-      margin: 4px 0;
-      line-height: 1.35;
-    }
-
-    .leaflet-popup-content {
-      margin: 12px 14px;
-      min-width: 240px;
-    }
+    .popup-title { font-size: 16px; font-weight: bold; margin: 0 0 8px 0; line-height: 1.25; }
+    .popup-metric { margin: 4px 0; line-height: 1.35; }
+    .leaflet-popup-content { margin: 12px 14px; min-width: 240px; }
   </style>
 </head>
 <body>
@@ -88,31 +51,24 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
-    const map = L.map('map', {
-      zoomControl: true,
-      scrollWheelZoom: true
-    }).setView([37.05563, -8.08025], 13);
+    const map = L.map('map', { zoomControl: true, scrollWheelZoom: true }).setView([37.05563, -8.08025], 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
-    const zoneStyle = {
-      color: '#d97706',
-      fillColor: '#f59e0b',
-      fillOpacity: 0.45,
-      weight: 2
-    };
+    const zoneStyle = { color: '#d97706', fillColor: '#f59e0b', fillOpacity: 0.45, weight: 2 };
+    const dredgeStyle = { color: '#111827', fillColor: '#111827', fillOpacity: 0.08, weight: 2, dashArray: '6, 4' };
 
     const zones = [
       {
-        name: 'Praia da Quarteira - ZONA 1',
-        shortLabel: 'ZONA 1',
+        name: 'Quarteira',
+        label: 'Quarteira',
         frenteMar: '1600 m',
-        densidade: '190 m³/m.l.',
-        volume: '304.000 m³',
-        aumento: '30 m',
+        densidade: 'Em atualização',
+        volume: 'Em atualização',
+        aumento: 'Em atualização',
         coords: [
           [37.068855821130995, -8.108096567820695],
           [37.067178455716686, -8.10908680745976],
@@ -121,12 +77,12 @@
         ]
       },
       {
-        name: 'Praia do Forte Novo - ZONA 2',
-        shortLabel: 'ZONA 2',
+        name: 'Forte Novo/Almargem',
+        label: 'Forte Novo/Almargem',
         frenteMar: '1200 m',
-        densidade: '250 m³/m.l.',
-        volume: '300.000 m³',
-        aumento: '45 m',
+        densidade: 'Em atualização',
+        volume: 'Em atualização',
+        aumento: 'Em atualização',
         coords: [
           [37.062427111017726, -8.090480184589723],
           [37.06088736975887, -8.091971185616188],
@@ -135,12 +91,12 @@
         ]
       },
       {
-        name: 'Praia do Trafal - ZONA 3',
-        shortLabel: 'ZONA 3',
+        name: 'Loulé Velho',
+        label: 'Loulé Velho',
         frenteMar: '1200 m',
-        densidade: '235 m³/m.l.',
-        volume: '282.000 m³',
-        aumento: '40 m',
+        densidade: 'Em atualização',
+        volume: 'Em atualização',
+        aumento: 'Em atualização',
         coords: [
           [37.05661333886698, -8.078816737187651],
           [37.055594911668734, -8.080030498839932],
@@ -149,12 +105,12 @@
         ]
       },
       {
-        name: 'Praia de Vale do Lobo - ZONA 4',
-        shortLabel: 'ZONA 4',
+        name: 'Vale do Lobo',
+        label: 'Vale do Lobo',
         frenteMar: '1200 m',
-        densidade: '220 m³/m.l.',
-        volume: '264.000 m³',
-        aumento: '35 m',
+        densidade: 'Em atualização',
+        volume: 'Em atualização',
+        aumento: 'Em atualização',
         coords: [
           [37.05085921319474, -8.068613474858608],
           [37.049599073803606, -8.069741307776752],
@@ -163,12 +119,12 @@
         ]
       },
       {
-        name: 'Praia do Garrão - ZONA 5',
-        shortLabel: 'ZONA 5',
+        name: 'Garrão',
+        label: 'Garrão',
         frenteMar: '1200 m',
-        densidade: '210 m³/m.l.',
-        volume: '252.000 m³',
-        aumento: '30 m',
+        densidade: 'Em atualização',
+        volume: 'Em atualização',
+        aumento: 'Em atualização',
         coords: [
           [37.04227965275818, -8.057381140661391],
           [37.03412276662006, -8.044051235036193],
@@ -177,6 +133,16 @@
         ]
       }
     ];
+
+    const dredgingArea = {
+      name: 'Local de dragagem',
+      coords: [
+        [37.0110309615, -8.1179957720],
+        [37.0036385234, -8.1003020839],
+        [37.0126473530, -8.0937811335],
+        [37.0205813276, -8.1110828114]
+      ]
+    };
 
     const featureGroup = L.featureGroup().addTo(map);
 
@@ -193,29 +159,36 @@
         .addTo(featureGroup)
         .bindPopup(popupHtml);
 
-      polygon.bindTooltip(zone.shortLabel, {
+      polygon.bindTooltip(zone.label, {
         permanent: true,
         direction: 'center',
         className: 'zone-label'
       });
     });
 
-    map.fitBounds(featureGroup.getBounds(), {
-      padding: [20, 20]
+    const dredgePolygon = L.polygon(dredgingArea.coords, dredgeStyle)
+      .addTo(featureGroup)
+      .bindPopup('<div class="popup-title">Local de dragagem</div><div class="popup-metric">Área correspondente à zona de dragagem associada à intervenção.</div>');
+
+    dredgePolygon.bindTooltip('Local de dragagem', {
+      permanent: true,
+      direction: 'center',
+      className: 'zone-label'
     });
 
-    const legend = L.control({ position: 'bottomright' });
+    map.fitBounds(featureGroup.getBounds(), { padding: [20, 20] });
 
+    const legend = L.control({ position: 'bottomright' });
     legend.onAdd = function () {
       const div = L.DomUtil.create('div', 'info legend');
       div.innerHTML = `
-        <span class="legend-title">Zonas da intervenção</span>
-        <div class="legend-item"><span class="legend-swatch"></span><span>Correspondência entre fase e praia</span></div>
-        <div>Selecione uma zona para ver o nome da praia e os principais parâmetros associados.</div>
+        <span class="legend-title">Elementos do mapa</span>
+        <div class="legend-item"><span class="legend-swatch"></span><span>Zonas da intervenção costeira</span></div>
+        <div class="legend-item"><span class="legend-swatch drag"></span><span>Local de dragagem</span></div>
+        <div>Selecione uma zona para consultar a praia correspondente e os principais parâmetros associados.</div>
       `;
       return div;
     };
-
     legend.addTo(map);
   </script>
 </body>
